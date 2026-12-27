@@ -40,7 +40,7 @@ as this action will.
        name: cargo test
        runs-on: ubuntu-latest
        steps:
-         - uses: actions/checkout@v3
+         - uses: actions/checkout@v7
          - uses: dsherret/rust-toolchain-file@v1
          - run: cargo test --all-features
    ```
