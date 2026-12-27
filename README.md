@@ -66,7 +66,7 @@ You must define everything in the rust-toolchain.toml file.
 </tr>
 <tr>
   <td><code>name</code></td>
-  <td>Rustup's name for the selected version of the toolchain, like <code>"1.62.0"</code>. Suitable for use with <code>cargo +${{steps.toolchain.outputs.name}}</code>.</td>
+  <td>Rustup's name for the selected version of the toolchain, like <code>"1.62.0-x86_64-unknown-linux-gnu"</code>. Suitable for use with <code>cargo +${{steps.toolchain.outputs.name}}</code>.</td>
 </tr>
 </table>
 
