@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   install:
-    name: Rust ${{matrix.rust}} on ${{matrix.os == 'ubuntu' && 'Linux' || matrix.os == 'macos' && 'macOS' || matrix.os == 'windows' && 'Windows' || '???'}}
+    name: Rust ${{matrix.rust}} on ${{matrix.os == 'ubuntu' && 'Linux' || matrix.os == 'macos' && 'macOS' || matrix.os == 'windows' && 'Windows' || '???'}}${{matrix.auto_install == '0' && ' (auto-install disabled)' || ''}}
     runs-on: ${{matrix.os}}-latest
     strategy:
       fail-fast: false
@@ -22,9 +22,16 @@ jobs:
         include:
           - os: ubuntu
             rust: 1.0.0
+          - os: ubuntu
+            rust: 1.62.0
+            auto_install: "0"
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
+      - name: Disable rustup auto-install
+        if: matrix.auto_install == '0'
+        shell: bash
+        run: echo "RUSTUP_AUTO_INSTALL=0" >> "$GITHUB_ENV"
       - name: Create toolchain file
         shell: bash
         run: |
