@@ -63,22 +63,24 @@ runs:
       id: rustc-version
       run: |
         : create cachekey
-        DATE=$(rustc --version --verbose | sed -ne 's/^commit-date: \(20[0-9][0-9]\)-\([01][0-9]\)-\([0-3][0-9]\)$/\1\2\3/p')
-        HASH=$(rustc --version --verbose | sed -ne 's/^commit-hash: //p')
-        echo "cachekey=$(echo $DATE$HASH | head -c12)" >> $GITHUB_OUTPUT
+        RUSTC_VERSION=$(rustc --version --verbose)
+        DATE=$(sed -ne 's/^commit-date: \(20[0-9][0-9]\)-\([01][0-9]\)-\([0-3][0-9]\)$/\1\2\3/p' <<< "$RUSTC_VERSION")
+        HASH=$(sed -ne 's/^commit-hash: //p' <<< "$RUSTC_VERSION")
+        CACHEKEY="${DATE}${HASH}"
+        echo "cachekey=${CACHEKEY:0:12}" >> "$GITHUB_OUTPUT"
       shell: bash
 
     - run: |
         : disable incremental compilation
         if [ -z "${CARGO_INCREMENTAL+set}" ]; then
-          echo CARGO_INCREMENTAL=0 >> $GITHUB_ENV
+          echo CARGO_INCREMENTAL=0 >> "$GITHUB_ENV"
         fi
       shell: bash
 
     - run: |
         : enable colors in Cargo output
         if [ -z "${CARGO_TERM_COLOR+set}" ]; then
-          echo CARGO_TERM_COLOR=always >> $GITHUB_ENV
+          echo CARGO_TERM_COLOR=always >> "$GITHUB_ENV"
         fi
       shell: bash
 
