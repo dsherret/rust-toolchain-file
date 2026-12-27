@@ -10,8 +10,8 @@ outputs:
     description: A short hash of the rustc version, appropriate for use as a cache key. "20220627a831"
     value: ${{steps.rustc-version.outputs.cachekey}}
   name:
-    description: Rustup's name for the selected version of the toolchain. "1.62.0"  # suitable for use with `cargo +${{steps.toolchain.outputs.name}}`
-    value: ${{steps.parse.outputs.toolchain}}
+    description: Rustup's name for the selected version of the toolchain. "1.62.0-x86_64-unknown-linux-gnu"  # suitable for use with `cargo +${{steps.toolchain.outputs.name}}`
+    value: ${{steps.toolchain.outputs.name}}
 
 runs:
   using: composite
@@ -45,9 +45,18 @@ runs:
         RUSTUP_INSTALL_HELP=$(rustup toolchain install --help)
         if grep -qi '\[toolchain\]' <<< "$RUSTUP_INSTALL_HELP"; then
           rustup toolchain install --no-self-update
-        else
-          rustup show active-toolchain
         fi
+        ACTIVE_TOOLCHAIN=$(rustup show active-toolchain)
+        echo "$ACTIVE_TOOLCHAIN"
+        # take first line (rustup 1.28.0 prints multiline output) and strip CR + reason suffix
+        NAME=${ACTIVE_TOOLCHAIN%%$'\n'*}
+        NAME=${NAME%$'\r'}
+        NAME=$(sed -E 's/ \((default|active, default|overridden by .*|directory override for .*|environment override by .*)\)$//' <<< "$NAME")
+        if [ -z "$NAME" ]; then
+          echo "Failed to determine active toolchain name" >&2
+          exit 1
+        fi
+        echo "name=$NAME" >> "$GITHUB_OUTPUT"
       shell: bash
 
     - name: create cache key

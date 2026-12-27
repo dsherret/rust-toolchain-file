@@ -47,6 +47,20 @@ jobs:
         if: matrix.rust == '1.62.0'
         run: cmp -s <(echo ${{steps.toolchain.outputs.cachekey}}) <(echo 20220627a831)
         shell: bash
+      - name: echo ${{'${{steps.toolchain.outputs.name}}'}}
+        run: echo '${{steps.toolchain.outputs.name}}'
+      - name: check ${{'${{steps.toolchain.outputs.name}}'}}
+        shell: bash
+        env:
+          TOOLCHAIN_NAME: ${{steps.toolchain.outputs.name}}
+          EXPECTED_CHANNEL: ${{matrix.rust}}
+        run: |
+          test -n "$TOOLCHAIN_NAME"
+          [[ "$TOOLCHAIN_NAME" == "$EXPECTED_CHANNEL-"* ]]
+          rustc +"$TOOLCHAIN_NAME" --version
+          if [ "$EXPECTED_CHANNEL" != "1.0.0" ]; then
+            cargo +"$TOOLCHAIN_NAME" --version
+          fi
       - run: rustc --version
       - run: cargo init . --bin --name CI
         if: matrix.rust == 'nightly' || matrix.rust == 'beta' || matrix.rust == 'stable'
