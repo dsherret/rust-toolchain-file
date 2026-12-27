@@ -84,13 +84,19 @@ runs:
 
     - run: |
         : enable Cargo sparse registry
-        # except on 1.66 and 1.67, on which it is unstable
-        if [ -z "${CARGO_REGISTRIES_CRATES_IO_PROTOCOL+set}" -o -f "${{runner.temp}}"/.implicit_cargo_registries_crates_io_protocol ]; then
-          touch "${{runner.temp}}"/.implicit_cargo_registries_crates_io_protocol || true
-          if rustc --version --verbose | (! grep -q '^release: 1\.6[67]\.'); then
-            echo CARGO_REGISTRIES_CRATES_IO_PROTOCOL=sparse >> $GITHUB_ENV
-          else
-            echo CARGO_REGISTRIES_CRATES_IO_PROTOCOL=git >> $GITHUB_ENV
+        # implemented in 1.66, stabilized in 1.68, default in 1.70
+        MARKER="$RUNNER_TEMP/.implicit_cargo_registries_crates_io_protocol"
+        if [ -z "${CARGO_REGISTRIES_CRATES_IO_PROTOCOL+set}" ] || [ -f "$MARKER" ]; then
+          RUSTC_VERSION=$(rustc --version --verbose)
+          if grep -q '^release: 1\.6[89]\.' <<< "$RUSTC_VERSION"; then
+            touch "$MARKER" || true
+            echo CARGO_REGISTRIES_CRATES_IO_PROTOCOL=sparse >> "$GITHUB_ENV"
+          elif [ -f "$MARKER" ]; then
+            if grep -q '^release: 1\.6[67]\.' <<< "$RUSTC_VERSION"; then
+              echo CARGO_REGISTRIES_CRATES_IO_PROTOCOL=git >> "$GITHUB_ENV"
+            else
+              echo CARGO_REGISTRIES_CRATES_IO_PROTOCOL=sparse >> "$GITHUB_ENV"
+            fi
           fi
         fi
       shell: bash

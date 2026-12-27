@@ -23,6 +23,8 @@ jobs:
           - os: ubuntu
             rust: 1.0.0
           - os: ubuntu
+            rust: 1.68.0
+          - os: ubuntu
             rust: 1.62.0
             auto_install: "0"
     timeout-minutes: 45
@@ -60,6 +62,16 @@ jobs:
           rustc +"$TOOLCHAIN_NAME" --version
           if [ "$EXPECTED_CHANNEL" != "1.0.0" ]; then
             cargo +"$TOOLCHAIN_NAME" --version
+          fi
+      - name: check CARGO_REGISTRIES_CRATES_IO_PROTOCOL
+        shell: bash
+        env:
+          RUST_CHANNEL: ${{matrix.rust}}
+        run: |
+          if [ "$RUST_CHANNEL" = "1.68.0" ]; then
+            [ "$CARGO_REGISTRIES_CRATES_IO_PROTOCOL" = "sparse" ]
+          else
+            test -z "${CARGO_REGISTRIES_CRATES_IO_PROTOCOL+set}"
           fi
       - run: rustc --version
       - run: cargo init . --bin --name CI
